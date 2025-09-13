@@ -1,0 +1,113 @@
+  <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Campus AI Chatbot</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6fb;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            
+          }
+        .chat-container {
+            background:;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            width: 400px;
+            max-width: 90vw;
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+        .chat-header {
+            background: #2d6cdf;
+            color: #fff;
+            padding: 16px;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+            text-align: center;
+            font-size: 1.2em;
+        }
+        .chat-messages {
+            flex: 1;
+            padding: 16px;
+            overflow-y: auto;
+        }
+        .chat-input {
+            display: flex;
+            border-top: 1px solid #eee;
+        }
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-bottom-left-radius: 10px;
+            font-size: 1em;
+        }
+        .chat-input button {
+            background: #2d6cdf;
+            color: #fff;
+            border: none;
+            padding: 0 24px;
+            border-bottom-right-radius: 10px;
+            cursor: pointer;
+            font-size: 1em;
+        }
+        .message {
+            margin-bottom: 12px;
+        }
+        .user {
+            text-align: right;
+            color: #2d6cdf;
+        }
+        .bot {
+            text-align: left;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="chat-container">
+        <div class="chat-header">Campus AI Chatbot</div>
+        <div class="chat-messages" id="chatMessages"></div>
+        <form class="chat-input" id="chatForm">
+            <input type="text" id="userInput" placeholder="Ask about campus..." autocomplete="off" required />
+            <button type="submit">Send</button>
+        </form>
+    </div>
+    <script>
+        const chatMessages = document.getElementById('chatMessages');
+        const chatForm = document.getElementById('chatForm');
+        const userInput = document.getElementById('userInput');
+
+        function addMessage(text, sender) {
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message ' + sender;
+            msgDiv.textContent = text;
+            chatMessages.appendChild(msgDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        chatForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const text = userInput.value.trim();
+            if (!text) return;
+            addMessage(text, 'user');
+            userInput.value = '';
+            // Placeholder for backend call
+            addMessage('Thinking...', 'bot');
+            // TODO: Replace with actual backend API call
+            setTimeout(() => {
+                chatMessages.lastChild.textContent = 'Sorry, I am not connected to campus data yet.';
+            }, 1000);
+        });
+    </script>
+    
+</body>
+</html>

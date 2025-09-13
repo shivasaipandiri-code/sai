@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mental Health & Wellness Platform</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #eaf6f6;
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+        .container {
+            background: #fff;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            border-radius: 10px;
+            width: 400px;
+            max-width: 95vw;
+            padding: 32px;
+        }
+        h1 {
+            color: #2d6cdf;
+            text-align: center;
+        }
+        .mood-section {
+            margin-bottom: 24px;
+        }
+        .mood-section label {
+            font-weight: bold;
+        }
+        .mood-select {
+            width: 100%;
+            padding: 10px;
+            margin: 12px 0;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+        }
+        .checkin-btn {
+            background: #2d6cdf;
+            color: #fff;
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            width: 100%;
+            margin-bottom: 16px;
+        }
+        .checkin-btn:hover {
+            background: #1a4fa0;
+        }
+        .output {
+            background: #f9fafc;
+            border-radius: 6px;
+            padding: 16px;
+            min-height: 80px;
+            margin-bottom: 16px;
+        }
+        .trend-section {
+            margin-top: 24px;
+        }
+        canvas {
+            width: 100% !important;
+            max-width: 100%;
+            height: 200px !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Wellness Tracker</h1>
+        <div class="mood-section">
+            <label for="mood">How are you feeling today?</label>
+            <select id="mood" class="mood-select">
+                <option value="">Select mood</option>
+                <option value="Happy">😊 Happy</option>
+                <option value="Calm">😌 Calm</option>
+                <option value="Stressed">😣 Stressed</option>
+                <option value="Sad">😢 Sad</option>
+                <option value="Angry">😡 Angry</option>
+                <option value="Excited">🤩 Excited</option>
+            </select>
+            <textarea id="note" rows="3" style="width:100%;margin-top:8px;border-radius:6px;border:1px solid #ccc;padding:8px;" placeholder="Add a note (optional)"></textarea>
+            <button class="checkin-btn" id="checkinBtn">Check In</button>
+        </div>
+        <div class="output" id="output"></div>
+        <div class="trend-section">
+            <h3 style="text-align:center;color:#2d6cdf;">Mood Trend</h3>
+            <canvas id="trendChart"></canvas>
+        </div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        const output = document.getElementById('output');
+        const checkinBtn = document.getElementById('checkinBtn');
+        const moodSelect = document.getElementById('mood');
+        const noteInput = document.getElementById('note');
+        let moodData = [];
+
+        checkinBtn.onclick = () => {
+            const mood = moodSelect.value;
+            const note = noteInput.value.trim();
+            if (!mood) {
+                output.textContent = 'Please select your mood.';
+                return;
+            }
+            // Simulate sentiment analysis and recommendations
+            let sentiment = 'Neutral';
+            if (mood === 'Happy' || mood === 'Excited') sentiment = 'Positive';
+            if (mood === 'Sad' || mood === 'Angry' || mood === 'Stressed') sentiment = 'Negative';
+            let recommendation = 'Take a moment to reflect and practice self-care.';
+            if (sentiment === 'Positive') recommendation = 'Keep up the good vibes! Consider sharing your happiness.';
+            if (sentiment === 'Negative') recommendation = 'Try a short mindfulness exercise or reach out to a friend.';
+            output.innerHTML = `<b>Sentiment:</b> ${sentiment}<br><b>Recommendation:</b> ${recommendation}`;
+            // Store mood data for trend
+            moodData.push({ date: new Date().toLocaleDateString(), mood });
+            updateChart();
+        };
+
+        function updateChart() {
+            const ctx = document.getElementById('trendChart').getContext('2d');
+            const dates = moodData.map(d => d.date);
+            const moods = moodData.map(d => d.mood);
+            const moodColors = {
+                'Happy': '#ffd700',
+                'Calm': '#87ceeb',
+                'Stressed': '#ff6347',
+                'Sad': '#6495ed',
+                'Angry': '#dc143c',
+                'Excited': '#32cd32'
+            };
+            if (window.trendChart) window.trendChart.destroy();
+            window.trendChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: dates,
+                    datasets: [{
+                        label: 'Mood',
+                        data: moods.map(m => Object.keys(moodColors).indexOf(m)),
+                        backgroundColor: moods.map(m => moodColors[m]),
+                        borderColor: '#2d6cdf',
+                        fill: false,
+                        tension: 0.3,
+                        pointRadius: 6,
+                        pointBackgroundColor: moods.map(m => moodColors[m]),
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            ticks: {
+                                callback: function(value) {
+                                    return Object.keys(moodColors)[value] || '';
+                                },
+                                stepSize: 1
+                            },
+                            min: 0,
+                            max: Object.keys(moodColors).length - 1
+                        }
+                    },
+                    plugins: {
+                        legend: { display: false }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+</html>
